@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpecSense — นวัตกรรมวิเคราะห์และแนะนำสเปคคอมพิวเตอร์อัจฉริยะ</title>
+
+  <!-- Google Fonts: Prompt (Thai Display/Body) & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+            display: ['Prompt', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Global Background & Tech Grid Aesthetics */
+    body {
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.14) 0px, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.72) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(71, 85, 105, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 16px 36px -12px rgba(6, 182, 212, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.7);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #06b6d4 0%, #6366f1 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #06b6d4 0%, #6366f1 100%);
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+    }
+
+    /* Modal Animation */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-panel {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Print Styles for Clean A4 PDF Export */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #pdf-preview-modal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      #pdf-modal-shell {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      #pdf-scroll-body {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ==================== TOP HEADER & STEP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80 shadow-lg shadow-slate-950/50 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 text-slate-950 font-display font-bold text-xl ring-1 ring-white/20">
+          S
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+              Spec<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">Sense</span>
+            </h1>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-semibold text-cyan-300">AI 2.0</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">วิเคราะห์และจัดสเปคคอมพิวเตอร์อัจฉริยะ</p>
+        </div>
+      </div>
+
+      <!-- Step Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800/90 order-3 lg:order-2 w-full lg:w-auto justify-center" aria-label="ขั้นตอนการใช้งาน">
+        <button type="button" data-action="switch-step" data-step="1" id="nav-step-1" class="step-tab flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold">1</span>
+          <span>วิเคราะห์ความต้องการ</span>
+        </button>
+        <button type="button" data-action="switch-step" data-step="2" id="nav-step-2" class="step-tab flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold">2</span>
+          <span>ปรับแต่งสเปค</span>
+        </button>
+        <button type="button" data-action="switch-step" data-step="3" id="nav-step-3" class="step-tab flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold">3</span>
+          <span>สรุป &amp; ส่งออก</span>
+        </button>
+      </nav>
+
+      <!-- Live Summary + Import Code Button -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button type="button" data-action="open-import" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>📥</span>
+          <span class="hidden sm:inline">นำเข้าโค้ดสเปค</span>
+        </button>
+        <div class="flex items-center gap-3 bg-slate-900/95 border border-slate-700/80 rounded-xl px-3.5 py-1.5 shadow-inner">
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 leading-none">ราคารวมปัจจุบัน</div>
+            <div id="header-total-price" class="font-display text-sm sm:text-base font-bold text-cyan-300 leading-tight">฿0</div>
+          </div>
+          <div class="h-6 w-px bg-slate-700/80"></div>
+          <div class="text-right hidden sm:block">
+            <div class="text-[10px] text-slate-400 leading-none">กำลังไฟรวม</div>
+            <div id="header-total-watt" class="font-display text-sm font-semibold text-amber-300 leading-tight">0W</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 no-print">
+
+    <!-- ==================== STEP 1: ANALYZE REQUIREMENTS ==================== -->
+    <section id="step-1" class="space-y-6">
+      <!-- Hero Intro -->
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium">
+          ✨ ระบบวิเคราะห์ความเหมาะสมอัจฉริยะ รอบด้าน 9 หมวดหมู่
+        </span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+          บอกลักษณะการใช้งาน <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400">ให้เราจัดสเปคที่ใช่ให้คุณ</span>
+        </h2>
+        <p class="text-sm text-slate-400">
+          เลือกโปรไฟล์ด่วนด้านล่าง หรือปรับแต่งงบประมาณและงานที่ทำได้เอง ระบบจะคำนวณความคุ้มค่า สมดุล CPU/GPU และเช็กความเข้ากันได้ให้อัตโนมัติ
+        </p>
+      </div>
+
+      <!-- Quick Profiles -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-semibold text-white">⚡ โปรไฟล์ด่วนยอดนิยม (คลิกเลือกเพื่อเริ่มต้นไว)</h3>
+            <p class="text-xs text-slate-400">เลือก 1 โปรไฟล์แล้วปรับแต่งรายละเอียดเพิ่มเติมด้านล่างได้ทันที</p>
+          </div>
+        </div>
+        <div id="quick-profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Detailed Configuration Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Usage & Priorities -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Usage Multi-Select -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-display text-base sm:text-lg font-semibold text-white">🎯 ลักษณะการใช้งานหลัก (เลือกได้หลายข้อ)</h3>
+              <p class="text-xs text-slate-400">ระบบจะถ่วงน้ำหนักสเปค CPU, การ์ดจอ, แรม และ SSD ตามงานที่คุณเลือก</p>
+            </div>
+            <div id="usage-tags-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Special Priorities -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-display text-base sm:text-lg font-semibold text-white">🛠️ ความต้องการพิเศษเพิ่มเติม</h3>
+              <p class="text-xs text-slate-400">ปรับจูนชิ้นส่วนรอง เช่น เมนบอร์ด Wi-Fi ชุดระบายความร้อน หรือการเผื่ออัปเกรด</p>
+            </div>
+            <div id="priorities-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Budget, Resolution & CTA -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-card rounded-2xl p-5 space-y-6">
+            <!-- Budget Slider -->
+            <div class="space-y-3">
+              <div class="flex items-end justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-display text-base sm:text-lg font-semibold text-white">💰 งบประมาณเป้าหมาย</h3>
+                    <span id="budget-tier-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">ระดับคุ้มค่า</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">รวมจอภาพและอุปกรณ์ครบชุด 9 รายการ</p>
+                </div>
+                <div id="budget-display" class="font-display text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-400">฿35,000</div>
+              </div>
+              <input id="budget-slider" type="range" min="15000" max="120000" step="1000" value="35000" class="w-full" aria-label="ปรับงบประมาณเป้าหมาย" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>฿15,000</span>
+                <span>฿50,000</span>
+                <span>฿85,000</span>
+                <span>฿120,000</span>
+              </div>
+              <!-- Quick Budget Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" data-action="set-budget" data-val="20000" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">฿20K</button>
+                <button type="button" data-action="set-budget" data-val="35000" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">฿35K</button>
+                <button type="button" data-action="set-budget" data-val="50000" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">฿50K</button>
+                <button type="button" data-action="set-budget" data-val="75000" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">฿75K</button>
+                <button type="button" data-action="set-budget" data-val="105000" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">฿105K</button>
+              </div>
+            </div>
+
+            <div class="h-px bg-slate-800"></div>
+
+            <!-- Target Resolution -->
+            <div class="space-y-3">
+              <div>
+                <h3 class="font-display text-base font-semibold text-white">🖥️ ความละเอียดจอภาพเป้าหมาย</h3>
+                <p class="text-xs text-slate-400">มีผลต่อการเลือกการ์ดจอ จอภาพ และการจำลองเฟรมเรตเกม</p>
+              </div>
+              <div id="resolution-grid" class="grid grid-cols-3 gap-2">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Generate CTA Button -->
+            <button type="button" data-action="generate-build" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-display font-bold text-base shadow-xl shadow-cyan-500/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+              <span>🚀</span>
+              <span>วิเคราะห์และจัดสเปคอัจฉริยะ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: RECOMMENDED SPEC & CUSTOMIZER ==================== -->
+    <section id="step-2" class="hidden space-y-6">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🧩 สเปคแนะนำรอบด้าน &amp; ปรับแต่งอิสระ</h2>
+          <p class="text-xs sm:text-sm text-slate-400">คลิก "เปลี่ยนรุ่น" ในแต่ละหมวดเพื่อปรับสเปคเองได้ทันที ระบบจะเช็กความเข้ากันได้แบบเรียลไทม์</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="generate-build" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition">
+            🔄 จัดสเปคใหม่อัตโนมัติ
+          </button>
+          <button type="button" data-action="switch-step" data-step="3" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/20 transition">
+            ไปหน้าสรุป &amp; ส่งออก →
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget Meter Banner -->
+      <div id="budget-meter-panel" class="glass-card rounded-2xl p-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Compatibility Check Panel -->
+      <div id="compatibility-panel" class="glass-card rounded-2xl p-4 sm:p-5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: 9 Hardware Parts -->
+        <div class="lg:col-span-7 space-y-3" id="parts-list-container">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Right Column: Analytics, Capabilities, Benchmark Links, FPS, Power -->
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+          <!-- 6-Dimension Radar Analysis -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-base font-semibold text-white">📊 วิเคราะห์ความเหมาะสม 6 มิติ</h3>
+                <p class="text-xs text-slate-400">ประเมินจากสเปคปัจจุบันเทียบกับเป้าหมายของคุณ</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400">คะแนนรวม</div>
+                <div id="overall-score-badge" class="font-display text-2xl font-bold text-emerald-400">90%</div>
+              </div>
+            </div>
+            <div id="radar-chart-container" class="flex justify-center py-1">
+              <!-- Pure SVG Radar rendered by JS -->
+            </div>
+            <div id="radar-scores-grid" class="grid grid-cols-3 gap-2 text-center">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Real-World Capability Matrix ("สเปคนี้ทำอะไรได้บ้าง?") -->
+          <div class="glass-card rounded-2xl p-5 space-y-3.5">
+            <div>
+              <h3 class="font-display text-base font-semibold text-white">✨ สเปคนี้ทำอะไรได้บ้าง?</h3>
+              <p class="text-xs text-slate-400">ประเมินความสามารถใช้งานจริงในแต่ละด้าน</p>
+            </div>
+            <div id="capability-matrix" class="space-y-2.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Benchmark & FPS + Real YouTube Test Links -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-base font-semibold text-white">🎮 ประมาณการเฟรมเรตเกม (High/Ultra)</h3>
+              <span id="fps-res-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">1080P</span>
+            </div>
+            <div id="fps-list" class="space-y-3">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Real-World Video Benchmark Links (iHAVECPU & YouTube) -->
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+              <div class="text-xs text-slate-400 flex items-center justify-between">
+                <span>🎬 เช็กคลิปผลเทสจริงของคู่นี้:</span>
+                <span id="combo-label" class="text-[11px] text-cyan-300 font-medium truncate max-w-[200px]"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a id="ihavecpu-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 text-center">
+                  <span>▶️</span>
+                  <span>ค้นหาในช่อง iHAVECPU</span>
+                </a>
+                <a id="global-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 text-center">
+                  <span>🔍</span>
+                  <span>ผลเทสเกมบน YouTube</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Electricity & Power Consumption Calculator -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-base font-semibold text-white">⚡ ประมาณการค่าไฟรายเดือน</h3>
+                <p id="elec-watt-detail" class="text-xs text-slate-400">กินไฟรวม ~300W / PSU 650W</p>
+              </div>
+              <div id="elec-cost-display" class="font-display text-xl font-bold text-amber-300">~180 บ./เดือน</div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>เวลาเปิดใช้งานเฉลี่ยต่อวัน</span>
+                <span id="hours-per-day-label" class="text-cyan-300 font-semibold">6 ชม./วัน</span>
+              </div>
+              <input id="hours-slider" type="range" min="2" max="16" step="1" value="6" class="w-full" aria-label="ปรับชั่วโมงใช้งานต่อวัน" />
+            </div>
+            <p class="text-[11px] text-slate-500">คำนวณที่อัตราค่าไฟเฉลี่ย 4.20 บาท/หน่วย และโหลดใช้งานจริงเฉลี่ย 60% ของ Peak Watt</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: SUMMARY, COMPARE & EXPORT ==================== -->
+    <section id="step-3" class="hidden space-y-6">
+      <!-- Top Action Suite -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">📄 สรุปใบสเปค เปรียบเทียบ &amp; ส่งออกเอกสาร</h2>
+          <p class="text-xs sm:text-sm text-slate-400">ส่งออกเป็นไฟล์ Word, พิมพ์ใบเสนอราคา PDF ขนาด A4 หรือแชร์ลิงก์/โค้ดให้เพื่อนได้ทันที</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="save-compare" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition">
+            📌 บันทึกไว้เปรียบเทียบ
+          </button>
+          <button type="button" data-action="open-share" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 text-xs sm:text-sm font-semibold transition">
+            🔗 แชร์สเปค
+          </button>
+          <button type="button" data-action="export-word" class="px-3.5 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-400/40 text-blue-200 text-xs sm:text-sm font-semibold transition">
+            📝 ส่งออก Word (.doc)
+          </button>
+          <button type="button" data-action="open-pdf-preview" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/20 transition">
+            🖨️ ดูตัวอย่าง &amp; พิมพ์ PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Document Metadata Form -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-display text-base font-semibold text-white">✏️ ข้อมูลหัวเอกสาร (แสดงบนไฟล์ Word และใบพิมพ์ PDF)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="meta-title" class="block text-xs text-slate-400 mb-1">ชื่อใบสเปค</label>
+            <input id="meta-title" type="text" value="สเปคคอมพิวเตอร์แนะนำของฉัน" placeholder="เช่น สเปคคอมเล่นเกม + ตัดต่อ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 focus:outline-none text-sm text-white transition" />
+          </div>
+          <div>
+            <label for="meta-author" class="block text-xs text-slate-400 mb-1">ชื่อผู้จัดสเปค / ลูกค้า</label>
+            <input id="meta-author" type="text" value="" placeholder="เช่น คุณธนกร / ทีม SpecSense" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 focus:outline-none text-sm text-white transition" />
+          </div>
+          <div>
+            <label for="meta-note" class="block text-xs text-slate-400 mb-1">หมายเหตุเพิ่มเติม</label>
+            <input id="meta-note" type="text" value="" placeholder="เช่น ขอเคสสีขาว / ลงวินโดวส์พร้อมใช้งาน" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 focus:outline-none text-sm text-white transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive KPI Summary Cards -->
+      <div id="step3-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Spec Sheet Summary Table -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="sheet-heading" class="font-display text-lg font-bold text-white">สเปคคอมพิวเตอร์แนะนำของฉัน</h3>
+            <p id="sheet-submeta" class="text-xs text-slate-400 mt-0.5">ความเหมาะสมรวม 90%</p>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400">ยอดรวมประมาณการ</div>
+            <div id="sheet-total-price" class="font-display text-2xl font-bold text-cyan-300">฿0</div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <th class="py-3 px-4">หมวดหมู่</th>
+                <th class="py-3 px-4">รุ่นอุปกรณ์</th>
+                <th class="py-3 px-4 hidden md:table-cell">รายละเอียดสำคัญ</th>
+                <th class="py-3 px-4 text-right">ราคาประมาณ</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body" class="divide-y divide-slate-800/70 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Saved Builds Comparison (Up to 3) -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-semibold text-white">⚖️ เปรียบเทียบสเปคที่บันทึกไว้ (สูงสุด 3 สเปค)</h3>
+            <p class="text-xs text-slate-400">กดปุ่ม "📌 บันทึกไว้เปรียบเทียบ" ด้านบนเพื่อเก็บหลายสเปคมาเทียบความคุ้มค่าเคียงข้างกัน</p>
+          </div>
+          <span id="saved-count-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs text-slate-300 font-medium">0 / 3 สเปค</span>
+        </div>
+        <div id="compare-builds-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto px-4">
+      SpecSense — นวัตกรรมวิเคราะห์และแนะนำสเปคคอมพิวเตอร์อัจฉริยะ • ราคาและเฟรมเรตเป็นการประมาณการเพื่อช่วยตัดสินใจ
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: SWAP COMPONENT ==================== -->
+  <div id="swap-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm no-print" data-modal-backdrop="swap-modal">
+    <div class="glass-card modal-panel w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border-slate-700">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="swap-modal-title" class="font-display text-lg font-bold text-white">เปลี่ยนอุปกรณ์</h3>
+          <p class="text-xs text-slate-400">เลือกรุ่นที่ต้องการ ระบบจะแสดงสถานะความเข้ากันได้ทันที</p>
+        </div>
+        <button type="button" data-action="close-modal" data-target="swap-modal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-800/80 bg-slate-900/50 space-y-2.5">
+        <input id="swap-search-input" type="text" placeholder="🔍 ค้นหาชื่อรุ่น, แบรนด์ หรือสเปค..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="swap-compat-only" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-cyan-400" />
+          <span>แสดงเฉพาะรุ่นที่เข้ากันได้กับสเปคปัจจุบัน (Socket / RAM)</span>
+        </label>
+      </div>
+      <div id="swap-options-list" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: IMPORT SPEC CODE ==================== -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm no-print" data-modal-backdrop="import-modal">
+    <div class="glass-card modal-panel w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border-slate-700">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">📥 นำเข้าโค้ดหรือลิงก์สเปค</h3>
+          <p class="text-xs text-slate-400">วางโค้ดสเปค หรือลิงก์ที่มี #spec=... ที่ได้จากการแชร์</p>
+        </div>
+        <button type="button" data-action="close-modal" data-target="import-modal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <textarea id="import-code-input" rows="4" placeholder="วางโค้ดสเปค หรือ URL ที่นี่..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-200"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-action="close-modal" data-target="import-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">ยกเลิก</button>
+          <button type="button" data-action="confirm-import" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 text-xs font-bold transition">โหลดสเปคนี้</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SHARE SPEC ==================== -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm no-print" data-modal-backdrop="share-modal">
+    <div class="glass-card modal-panel w-full max-w-xl max-h-[90vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border-slate-700">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">🔗 แชร์ใบสเปคของคุณ</h3>
+          <p class="text-xs text-slate-400">เลือกคัดลอกแบบข้อความ, ลิงก์แชร์ หรือโค้ดสเปค</p>
+        </div>
+        <button type="button" data-action="close-modal" data-target="share-modal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Shareable Link -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-cyan-300">🌐 ลิงก์แชร์สเปค (เปิดปุ๊บโหลดสเปคทันที)</label>
+            <button type="button" data-action="copy-field" data-field="share-url-input" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-xs font-medium transition">คัดลอกลิงก์</button>
+          </div>
+          <input id="share-url-input" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-xs font-mono text-slate-300" />
+        </div>
+
+        <!-- Spec Code -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-indigo-300">🔑 โค้ดสเปค (ใช้กับปุ่ม "นำเข้าโค้ดสเปค")</label>
+            <button type="button" data-action="copy-field" data-field="share-code-input" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-xs font-medium transition">คัดลอกโค้ด</button>
+          </div>
+          <input id="share-code-input" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-xs font-mono text-slate-300" />
+        </div>
+
+        <!-- Formatted Text for LINE / Discord -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-emerald-300">💬 ข้อความสรุปสำหรับส่ง LINE / Discord</label>
+            <button type="button" data-action="copy-field" data-field="share-text-input" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-medium transition">คัดลอกข้อความ</button>
+          </div>
+          <textarea id="share-text-input" rows="8" readonly class="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-xs text-slate-200 leading-relaxed"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: A4 PDF PRINT PREVIEW ==================== -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-sm" data-modal-backdrop="pdf-preview-modal">
+    <div id="pdf-modal-shell" class="glass-card modal-panel w-full max-w-4xl max-h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border-slate-700">
+      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div>
+          <h3 class="font-display text-base sm:text-lg font-bold text-white">🖨️ ตัวอย่างใบสเปคขนาด A4 (สำหรับพิมพ์ / บันทึก PDF)</h3>
+          <p class="text-xs text-slate-400">กดปุ่ม "สั่งพิมพ์ / บันทึก PDF" แล้วเลือก Destination เป็น Save as PDF</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="print-pdf" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 text-xs font-bold transition">
+            🖨️ สั่งพิมพ์ / บันทึก PDF
+          </button>
+          <button type="button" data-action="close-modal" data-target="pdf-preview-modal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+      </div>
+      <div id="pdf-scroll-body" class="p-4 sm:p-6 overflow-y-auto bg-slate-900/90 flex-1">
+        <div id="a4-sheet" class="bg-white text-slate-900 mx-auto max-w-[794px] p-6 sm:p-10 rounded-lg shadow-2xl">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 no-print">
+    <div class="bg-slate-900/95 border border-cyan-400/50 text-white px-4 py-3 rounded-xl shadow-2xl shadow-cyan-500/20 flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">ดำเนินการเรียบร้อย</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. HARDWARE DATABASE (9 CATEGORIES, 2025-2026 REALISTIC SPECS & PRICES)
+      // =======================================================================
+      const CATEGORY_META = {
+        cpu:     { label: 'ซีพียู (CPU)',               icon: '🧠' },
+        mb:      { label: 'เมนบอร์ด (Mainboard)',       icon: '🔌' },
+        gpu:     { label: 'การ์ดจอ (GPU)',              icon: '🎮' },
+        ram:     { label: 'หน่วยความจำ (RAM)',          icon: '⚡' },
+        ssd:     { label: 'ที่เก็บข้อมูล (SSD NVMe)',    icon: '💾' },
+        psu:     { label: 'พาวเวอร์ซัพพลาย (PSU)',      icon: '🔋' },
+        cooler:  { label: 'ชุดระบายความร้อน (Cooler)',  icon: '❄️' },
+        case:    { label: 'เคสคอมพิวเตอร์ (Case)',      icon: '🖥️' },
+        monitor: { label: 'จอภาพ (Monitor)',            icon: '📺' }
+      };
+
+      const HARDWARE_DB = {
+        cpu: [
+          { id: 'cpu-12100f', name: 'Intel Core i3-12100F',   shortName: 'i3-12100F',   price: 2790,  socket: 'LGA1700', watt: 65,  tier: 1, gaming: 64, work: 52, specs: '4C/8T • Boost 4.3GHz • LGA1700' },
+          { id: 'cpu-5600',   name: 'AMD Ryzen 5 5600',       shortName: 'Ryzen 5 5600',price: 3890,  socket: 'AM4',     watt: 65,  tier: 2, gaming: 73, work: 66, specs: '6C/12T • Boost 4.4GHz • AM4' },
+          { id: 'cpu-14400f', name: 'Intel Core i5-14400F',   shortName: 'i5-14400F',   price: 5490,  socket: 'LGA1700', watt: 85,  tier: 3, gaming: 82, work: 80, specs: '10C/16T • Boost 4.7GHz • LGA1700' },
+          { id: 'cpu-7500f',  name: 'AMD Ryzen 5 7500F',      shortName: 'Ryzen 5 7500F',price: 5690, socket: 'AM5',     watt: 65,  tier: 3, gaming: 86, work: 78, specs: '6C/12T • Boost 5.0GHz • AM5 DDR5' },
+          { id: 'cpu-9600x',  name: 'AMD Ryzen 5 9600X',      shortName: 'Ryzen 5 9600X',price: 8290, socket: 'AM5',     watt: 65,  tier: 4, gaming: 91, work: 84, specs: '6C/12T • Zen 5 5.4GHz • AM5' },
+          { id: 'cpu-14600kf',name: 'Intel Core i5-14600KF',  shortName: 'i5-14600KF',  price: 8990,  socket: 'LGA1700', watt: 145, tier: 4, gaming: 90, work: 90, specs: '14C/20T • Boost 5.3GHz • LGA1700' },
+          { id: 'cpu-7800x3d',name: 'AMD Ryzen 7 7800X3D',    shortName: 'Ryzen 7 7800X3D',price: 13900,socket: 'AM5',    watt: 95,  tier: 5, gaming: 98, work: 88, specs: '8C/16T • 3D V-Cache 96MB • AM5' },
+          { id: 'cpu-9800x3d',name: 'AMD Ryzen 7 9800X3D',    shortName: 'Ryzen 7 9800X3D',price: 17900,socket: 'AM5',    watt: 115, tier: 6, gaming: 100,work: 92, specs: '8C/16T • Zen 5 3D V-Cache • AM5' },
+          { id: 'cpu-9950x',  name: 'AMD Ryzen 9 9950X',      shortName: 'Ryzen 9 9950X',price: 22900,socket: 'AM5',     watt: 170, tier: 6, gaming: 96, work: 100,specs: '16C/32T • Boost 5.7GHz • AM5 Pro' }
+        ],
+        mb: [
+          { id: 'mb-h610',    name: 'MSI PRO H610M-E DDR4',            price: 2290, socket: 'LGA1700', ramType: 'DDR4', wifi: false, specs: 'LGA1700 • DDR4 • Micro-ATX' },
+          { id: 'mb-b550m',   name: 'GIGABYTE B550M DS3H AC Wi-Fi',    price: 3290, socket: 'AM4',     ramType: 'DDR4', wifi: true,  specs: 'AM4 • DDR4 • Wi-Fi + BT' },
+          { id: 'mb-b760d4',  name: 'ASUS PRIME B760M-A WIFI D4',      price: 4290, socket: 'LGA1700', ramType: 'DDR4', wifi: true,  specs: 'LGA1700 • DDR4 • Wi-Fi 6' },
+          { id: 'mb-b760d5',  name: 'MSI PRO B760M-A WIFI DDR5',       price: 4990, socket: 'LGA1700', ramType: 'DDR5', wifi: true,  specs: 'LGA1700 • DDR5 • Wi-Fi 6E' },
+          { id: 'mb-b650m',   name: 'MSI PRO B650M-B',                 price: 3490, socket: 'AM5',     ramType: 'DDR5', wifi: false, specs: 'AM5 • DDR5 • PCIe 4.0' },
+          { id: 'mb-b650w',   name: 'ASUS TUF GAMING B650M-PLUS WIFI', price: 5990, socket: 'AM5',     ramType: 'DDR5', wifi: true,  specs: 'AM5 • DDR5 • Wi-Fi 6 • VRM 12+2' },
+          { id: 'mb-x870',    name: 'GIGABYTE X870 AORUS ELITE WIFI7', price: 9490, socket: 'AM5',     ramType: 'DDR5', wifi: true,  specs: 'AM5 • DDR5 • PCIe 5.0 • Wi-Fi 7' }
+        ],
+        gpu: [
+          { id: 'gpu-rx6600', name: 'AMD Radeon RX 6600 8GB',           shortName: 'RX 6600',      price: 6990,  watt: 132, tier: 1, gaming: 62, work: 52, specs: '8GB GDDR6 • 1080p คุ้มค่า' },
+          { id: 'gpu-4060',   name: 'NVIDIA GeForce RTX 4060 8GB',      shortName: 'RTX 4060',     price: 10290, watt: 115, tier: 2, gaming: 76, work: 72, specs: '8GB GDDR6 • DLSS 3 • ประหยัดไฟ' },
+          { id: 'gpu-4060ti', name: 'NVIDIA GeForce RTX 4060 Ti 8GB',   shortName: 'RTX 4060 Ti',  price: 13900, watt: 160, tier: 3, gaming: 83, work: 78, specs: '8GB GDDR6 • 1080p/1440p ลื่น' },
+          { id: 'gpu-7700xt', name: 'AMD Radeon RX 7700 XT 12GB',       shortName: 'RX 7700 XT',   price: 14900, watt: 245, tier: 3, gaming: 86, work: 74, specs: '12GB GDDR6 • 1440p แรงคุ้ม' },
+          { id: 'gpu-5070',   name: 'NVIDIA GeForce RTX 5070 12GB',     shortName: 'RTX 5070',     price: 21900, watt: 250, tier: 4, gaming: 92, work: 89, specs: '12GB GDDR7 • DLSS 4 • 1440p Ultra' },
+          { id: 'gpu-5070ti', name: 'NVIDIA GeForce RTX 5070 Ti 16GB',  shortName: 'RTX 5070 Ti',  price: 31500, watt: 300, tier: 5, gaming: 96, work: 95, specs: '16GB GDDR7 • 4K Gaming / AI / 3D' },
+          { id: 'gpu-5080',   name: 'NVIDIA GeForce RTX 5080 16GB',     shortName: 'RTX 5080',     price: 42900, watt: 360, tier: 6, gaming: 100,work: 100,specs: '16GB GDDR7 • 4K High FPS เรือธง' }
+        ],
+        ram: [
+          { id: 'ram-16d4', name: '16GB (8x2) DDR4 3200MHz',       price: 1390, ramType: 'DDR4', gb: 16, watt: 8,  specs: 'Dual Channel • DDR4 3200' },
+          { id: 'ram-32d4', name: '32GB (16x2) DDR4 3200MHz',      price: 2490, ramType: 'DDR4', gb: 32, watt: 10, specs: 'Dual Channel • DDR4 3200 Pro' },
+          { id: 'ram-16d5', name: '16GB (8x2) DDR5 5600MHz',       price: 2190, ramType: 'DDR5', gb: 16, watt: 10, specs: 'Dual Channel • DDR5 5600' },
+          { id: 'ram-32d5', name: '32GB (16x2) DDR5 6000MHz CL30', price: 3890, ramType: 'DDR5', gb: 32, watt: 12, specs: 'EXPO/XMP • DDR5 6000 ยอดนิยม' },
+          { id: 'ram-64d5', name: '64GB (32x2) DDR5 6000MHz CL30', price: 7690, ramType: 'DDR5', gb: 64, watt: 16, specs: 'สำหรับตัดต่อ 4K / 3D / รัน AI' }
+        ],
+        ssd: [
+          { id: 'ssd-500',  name: '500GB NVMe M.2 PCIe 4.0',           price: 1290, gb: 500,  watt: 5, specs: 'Read ~3,500 MB/s • ประหยัดงบ' },
+          { id: 'ssd-1tb',  name: '1TB WD Black SN770 NVMe PCIe 4.0',  price: 2490, gb: 1000, watt: 6, specs: 'Read ~5,150 MB/s • คุ้มค่ายอดนิยม' },
+          { id: 'ssd-2tb',  name: '2TB Samsung 990 PRO NVMe PCIe 4.0', price: 5490, gb: 2000, watt: 7, specs: 'Read ~7,450 MB/s • ระดับโปร' },
+          { id: 'ssd-4tb',  name: '4TB Lexar NM790 NVMe PCIe 4.0',     price: 8990, gb: 4000, watt: 8, specs: 'Read ~7,400 MB/s • เก็บงาน 4K จุใจ' }
+        ],
+        psu: [
+          { id: 'psu-550',  name: '550W 80+ Bronze (MSI MAG A550BN)',       price: 1590, capacity: 550,  eff: 85, specs: '550W • 80+ Bronze • ประกัน 5 ปี' },
+          { id: 'psu-650',  name: '650W 80+ Bronze (CORSAIR CX650)',        price: 1990, capacity: 650,  eff: 86, specs: '650W • 80+ Bronze • ยอดนิยม' },
+          { id: 'psu-750g', name: '750W 80+ Gold ATX 3.1 (MSI A750GL)',     price: 3490, capacity: 750,  eff: 90, specs: '750W • Full Modular • PCIe 5.1' },
+          { id: 'psu-850g', name: '850W 80+ Gold ATX 3.1 (CORSAIR RM850e)', price: 4490, capacity: 850,  eff: 91, specs: '850W • Full Modular • เงียบทน' },
+          { id: 'psu-1000g',name: '1000W 80+ Gold ATX 3.1 (FSP Hydro G)',   price: 5990, capacity: 1000, eff: 92, specs: '1000W • Full Modular • สำหรับเรือธง' }
+        ],
+        cooler: [
+          { id: 'cool-stock', name: 'ซิงค์ลมมาตรฐาน (แถมมากับ CPU / คุ้มค่า)', price: 0,    watt: 5,  quiet: 55, specs: 'เหมาะกับ CPU 65W ใช้งานทั่วไป' },
+          { id: 'cool-air1',  name: 'Thermalright Assassin X 120 SE',          price: 690,  watt: 6,  quiet: 78, specs: 'ซิงค์ลม 4 ท่อนำความร้อน • เย็นคุ้ม' },
+          { id: 'cool-air2',  name: 'Thermalright Peerless Assassin 120',      price: 1490, watt: 10, quiet: 90, specs: 'ซิงค์ลมคู่ Dual Tower • เงียบมาก' },
+          { id: 'cool-aio240',name: 'ชุดน้ำปิด 240mm ARGB (DeepCool LE520)',   price: 2490, watt: 15, quiet: 85, specs: 'Liquid 240mm • สวยงาม คุมความร้อนดี' },
+          { id: 'cool-aio360',name: 'ชุดน้ำปิด 360mm (Arctic Liquid Freezer)', price: 3890, watt: 20, quiet: 95, specs: 'Liquid 360mm • เย็นจัด เงียบระดับโปร' }
+        ],
+        case: [
+          { id: 'case-matx',  name: 'Montech AIR 100 LITE (Airflow)',     price: 1390, style: 'minimal', specs: 'Micro-ATX • ตะแกรงหน้าลมโฟลว์ดี' },
+          { id: 'case-rgb',   name: 'Montech AIR 903 MAX ARGB',           price: 2290, style: 'rgb',     specs: 'Mid-Tower • พัดลม 140mm 4 ตัว' },
+          { id: 'case-white', name: 'Lian Li O11 Vision Compact (White)', price: 3890, style: 'white',   specs: 'ตู้ปลาสีขาว • โชว์สเปคสวยหรู' },
+          { id: 'case-pro',   name: 'Fractal Design North Charcoal',      price: 4990, style: 'minimal', specs: 'หน้าไม้พรีเมียม • Airflow เยี่ยม' }
+        ],
+        monitor: [
+          { id: 'mon-24fhd',  name: '24" IPS 100Hz Full HD (ทำงาน/เรียน)',       price: 2990, res: '1080p', watt: 22, specs: '1920x1080 • IPS • ถนอมสายตา' },
+          { id: 'mon-24g',    name: '24.5" IPS 180Hz Full HD (Gaming)',           price: 4490, res: '1080p', watt: 28, specs: '1920x1080 • 180Hz • 1ms GTG' },
+          { id: 'mon-27qhd',  name: '27" Fast IPS 180Hz 2K QHD',                  price: 6990, res: '1440p', watt: 35, specs: '2560x1440 • 180Hz • สีตรง 99% sRGB' },
+          { id: 'mon-27pro',  name: '27" IPS 4K 60Hz Color Accurate (98% DCI-P3)',price: 10900,res: '4k',    watt: 40, specs: '3840x2160 • เหมาะตัดต่อ/กราฟิก' },
+          { id: 'mon-32oled', name: '32" 4K 240Hz QD-OLED Gaming Monitor',        price: 26900,res: '4k',    watt: 55, specs: '3840x2160 • OLED 0.03ms • สุดยอดภาพ' }
+        ]
+      };
+
+      const QUICK_PROFILES = [
+        {
+          id: 'student', icon: '🎓', title: 'นักศึกษา / ทำงานทั่วไป', budget: 22000,
+          desc: 'เรียนออนไลน์ ทำรายงาน เขียนโค้ดเบื้องต้น เล่นเกมเบาๆ คุ้มค่า',
+          usages: ['office', 'coding'], resolution: '1080p', priorities: ['wifi', 'quiet']
+        },
+        {
+          id: 'gamer-value', icon: '🎮', title: 'เกมเมอร์คุ้มค่า 1080p-2K', budget: 36000,
+          desc: 'เล่นเกม AAA และ Esports ลื่นๆ เฟรมเรตสูง อัปเกรดต่อได้ไกล',
+          usages: ['gaming-aaa', 'gaming-esports'], resolution: '1080p', priorities: ['upgrade']
+        },
+        {
+          id: 'creator', icon: '🎬', title: 'สตรีมเมอร์ & ตัดต่อ 4K', budget: 55000,
+          desc: 'ตัดต่อ Premiere/DaVinci ลื่น ไลฟ์สตรีมภาพคม แรม 32GB+ จุใจ',
+          usages: ['video', 'streaming', 'gaming-aaa'], resolution: '1440p', priorities: ['wifi', 'quiet']
+        },
+        {
+          id: 'ai-3d', icon: '🤖', title: 'สาย AI / 3D / Blender โปร', budget: 82000,
+          desc: 'VRAM 16GB + RAM 64GB เรนเดอร์งาน 3D และรัน Local AI ได้สบาย',
+          usages: ['3d-ai', 'coding', 'video'], resolution: '4k', priorities: ['quiet', 'upgrade']
+        },
+        {
+          id: 'flagship', icon: '👑', title: 'เรือธง 4K Ultra สุดตาราง', budget: 115000,
+          desc: 'ที่สุดของความแรง เล่นทุกเกม 4K ปรับสุด จอ OLED ภาพสวยบาดใจ',
+          usages: ['gaming-aaa', 'streaming', 'video'], resolution: '4k', priorities: ['aesthetic', 'wifi']
+        },
+        {
+          id: 'esports', icon: '⚡', title: 'สายแข่ง Esports เฟรมพุ่ง', budget: 44000,
+          desc: 'เน้น CPU แรง จอ 180Hz+ เฟรมเรตนิ่ง Valorant / CS2 / Apex',
+          usages: ['gaming-esports'], resolution: '1080p', priorities: ['upgrade']
+        }
+      ];
+
+      const USAGE_OPTIONS = [
+        { id: 'gaming-aaa',     icon: '🕹️', label: 'เล่นเกม AAA ภาพสวย' },
+        { id: 'gaming-esports', icon: '🏆', label: 'เกม Esports เฟรมสูง' },
+        { id: 'video',          icon: '🎬', label: 'ตัดต่อวิดีโอ 4K' },
+        { id: '3d-ai',          icon: '🧊', label: 'งาน 3D / รัน AI' },
+        { id: 'streaming',      icon: '📡', label: 'ไลฟ์สตรีมมิ่ง' },
+        { id: 'coding',         icon: '💻', label: 'เขียนโค้ด / Dev' },
+        { id: 'office',         icon: '📊', label: 'เรียน / งานเอกสาร' }
+      ];
+
+      const PRIORITY_OPTIONS = [
+        { id: 'wifi',      icon: '📶', label: 'ต้องมี Wi-Fi & Bluetooth ในตัว' },
+        { id: 'quiet',     icon: '🍃', label: 'เน้นเครื่องเงียบ ระบายความร้อนดี' },
+        { id: 'upgrade',   icon: '📈', label: 'เน้นแพลตฟอร์มใหม่ เผื่ออัปเกรดยาวๆ' },
+        { id: 'aesthetic', icon: '✨', label: 'เคสสวย / โชว์ไฟ RGB / ตู้ปลาขาว' }
+      ];
+
+      const RESOLUTION_OPTIONS = [
+        { id: '1080p', title: 'Full HD', sub: '1080p (นิยมสุด)' },
+        { id: '1440p', title: '2K QHD',  sub: '1440p (คมชัดลื่น)' },
+        { id: '4k',    title: '4K UHD',  sub: '2160p (ระดับโปร)' }
+      ];
+
+      // =======================================================================
+      // 2. APPLICATION STATE
+      // =======================================================================
+      const state = {
+        currentStep: 1,
+        selectedProfileId: 'gamer-value',
+        hoursPerDay: 6,
+        swapCategory: null,
+        profile: {
+          budget: 36000,
+          usages: ['gaming-aaa', 'gaming-esports'],
+          resolution: '1080p',
+          priorities: ['upgrade']
+        },
+        build: {},
+        specMeta: {
+          title: 'สเปคคอมพิวเตอร์แนะนำของฉัน',
+          author: '',
+          note: ''
+        },
+        savedBuilds: []
+      };
+
+      // =======================================================================
+      // 3. HELPER UTILITIES
+      // =======================================================================
+      function fmtTHB(num) {
+        return '฿' + Math.round(Number(num) || 0).toLocaleString('th-TH');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getPart(cat, id) {
+        const list = HARDWARE_DB[cat] || [];
+        return list.find(item => item.id === id) || list[0];
+      }
+
+      function getBudgetTierInfo(budget) {
+        if (budget < 25000) return { label: 'ระดับเริ่มต้น', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+        if (budget < 48000) return { label: 'ระดับคุ้มค่า', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' };
+        if (budget < 80000) return { label: 'ระดับโปร / ครีเอเตอร์', cls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' };
+        return { label: 'ระดับเรือธง High-End', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+      }
+
+      function updateBudgetUI() {
+        const b = state.profile.budget;
+        document.getElementById('budget-display').textContent = fmtTHB(b);
+        const tier = getBudgetTierInfo(b);
+        const badge = document.getElementById('budget-tier-badge');
+        badge.textContent = tier.label;
+        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${tier.cls}`;
+      }
+
+      // Safe Unicode Base64 Encoding/Decoding (100% Thai-safe)
+      function encodeUnicodeBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        bytes.forEach(b => { binary += String.fromCharCode(b); });
+        return btoa(binary);
+      }
+
+      function decodeUnicodeBase64(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      // Safe Clipboard Copy (supports iframe preview via execCommand fallback)
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) return true;
+        } catch (e) {
+          // fallback below
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+        return false;
+      }
+
+      function saveSavedBuildsToStorage() {
+        try {
+          localStorage.setItem('specsense_saved_builds_v2', JSON.stringify(state.savedBuilds));
+        } catch (e) { /* Ignore storage errors in restricted iframes */ }
+      }
+
+      function loadSavedBuildsFromStorage() {
+        try {
+          const raw = localStorage.getItem('specsense_saved_builds_v2');
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.savedBuilds = parsed.slice(0, 3).filter(sb => sb && sb.build && sb.build.cpu);
+          }
+        } catch (e) { /* Ignore */ }
+      }
+
+      let toastTimer = null;
+      function showToast(msg, icon = '✅') {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-icon').textContent = icon;
+        document.getElementById('toast-msg').textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-3');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // =======================================================================
+      // 4. SMART RECOMMENDATION & ANALYSIS ENGINE
+      // =======================================================================
+      function generateSmartBuild() {
+        const b = state.profile.budget;
+        const usages = state.profile.usages;
+        const prio = state.profile.priorities;
+        const res = state.profile.resolution;
+
+        const isHeavyWork = usages.includes('video') || usages.includes('3d-ai');
+        const isGaming = usages.includes('gaming-aaa') || usages.includes('gaming-esports');
+        const wantWifi = prio.includes('wifi');
+        const wantQuiet = prio.includes('quiet');
+        const wantUpgrade = prio.includes('upgrade');
+        const wantAesthetic = prio.includes('aesthetic');
+
+        // 1. CPU Selection
+        let cpuId = 'cpu-7500f';
+        if (b < 24000) cpuId = 'cpu-12100f';
+        else if (b < 31000) cpuId = wantUpgrade ? 'cpu-7500f' : 'cpu-5600';
+        else if (b < 46000) cpuId = (wantUpgrade || isGaming) ? 'cpu-7500f' : 'cpu-14400f';
+        else if (b < 65000) cpuId = isHeavyWork ? 'cpu-14600kf' : 'cpu-9600x';
+        else if (b < 90000) cpuId = isHeavyWork ? 'cpu-9950x' : 'cpu-7800x3d';
+        else cpuId = isHeavyWork ? 'cpu-9950x' : 'cpu-9800x3d';
+        const cpu = getPart('cpu', cpuId);
+
+        // 2. Mainboard matching CPU Socket & Wi-Fi preference
+        const mbCandidates = HARDWARE_DB.mb.filter(m => m.socket === cpu.socket);
+        let mb = mbCandidates[0];
+        if (b >= 80000 && cpu.socket === 'AM5') {
+          mb = getPart('mb', 'mb-x870');
+        } else if (wantWifi) {
+          mb = mbCandidates.find(m => m.wifi) || mbCandidates[mbCandidates.length - 1];
+        } else if (b >= 45000 && mbCandidates.length > 1) {
+          mb = mbCandidates[1];
+        }
+
+        // 3. GPU Selection
+        let gpuId = 'gpu-4060';
+        if (b < 25000) gpuId = 'gpu-rx6600';
+        else if (b < 37000) gpuId = 'gpu-4060';
+        else if (b < 48000) gpuId = (res === '1440p' && !isHeavyWork) ? 'gpu-7700xt' : 'gpu-4060ti';
+        else if (b < 70000) gpuId = 'gpu-5070';
+        else if (b < 98000) gpuId = 'gpu-5070ti';
+        else gpuId = 'gpu-5080';
+        const gpu = getPart('gpu', gpuId);
+
+        // 4. RAM matching Mainboard DDR4/DDR5
+        const ramList = HARDWARE_DB.ram.filter(r => r.ramType === mb.ramType);
+        let targetGb = 16;
+        if (b >= 34000 || isHeavyWork || usages.includes('streaming')) targetGb = 32;
+        if (b >= 78000 && isHeavyWork) targetGb = 64;
+        const ram = ramList.find(r => r.gb >= targetGb) || ramList[ramList.length - 1];
+
+        // 5. SSD Selection
+        let ssdId = 'ssd-1tb';
+        if (b < 22000) ssdId = 'ssd-500';
+        else if (b >= 60000 || isHeavyWork) ssdId = 'ssd-2tb';
+        if (b >= 100000 && isHeavyWork) ssdId = 'ssd-4tb';
+        const ssd = getPart('ssd', ssdId);
+
+        // 6. Cooler Selection
+        let coolerId = 'cool-air1';
+        if (b < 24000 && cpu.watt <= 65 && !wantQuiet) coolerId = 'cool-stock';
+        else if (cpu.watt >= 140 || b >= 80000) coolerId = 'cool-aio360';
+        else if (wantAesthetic && b >= 45000) coolerId = 'cool-aio240';
+        else if (wantQuiet || b >= 50000) coolerId = 'cool-air2';
+        const cooler = getPart('cooler', coolerId);
+
+        // 7. Case Selection
+        let caseId = 'case-matx';
+        if (wantAesthetic && b >= 48000) caseId = 'case-white';
+        else if (b >= 75000) caseId = 'case-pro';
+        else if (b >= 35000) caseId = 'case-rgb';
+        const pcCase = getPart('case', caseId);
+
+        // 8. Monitor matching Resolution & Budget
+        let monId = 'mon-24g';
+        if (b < 24000) monId = 'mon-24fhd';
+        else if (res === '4k') monId = b >= 98000 ? 'mon-32oled' : 'mon-27pro';
+        else if (res === '1440p' || b >= 45000) monId = 'mon-27qhd';
+        const monitor = getPart('monitor', monId);
+
+        // 9. PSU sized safely (target <= 68% load)
+        const baseWatt = cpu.watt + gpu.watt + ram.watt + ssd.watt + cooler.watt + 65;
+        const neededPsu = Math.ceil(baseWatt / 0.68);
+        const psu = HARDWARE_DB.psu.find(p => p.capacity >= neededPsu) || HARDWARE_DB.psu[HARDWARE_DB.psu.length - 1];
+
+        state.build = { cpu, mb, gpu, ram, ssd, psu, cooler, case: pcCase, monitor };
+      }
+
+      function getPartReason(cat, part) {
+        const u = state.profile.usages;
+        switch (cat) {
+          case 'cpu':
+            return part.socket === 'AM5' ? 'แพลตฟอร์ม AM5 รุ่นใหม่ อัปเกรดต่อได้อีกหลายปี' : 'คุ้มค่าต่อราคา ทำงานและเล่นเกมสมดุลดี';
+          case 'mb':
+            return part.wifi ? `รองรับ ${part.socket} + ${part.ramType} พร้อม Wi-Fi ในตัว` : `รองรับ ${part.socket} + ${part.ramType} เน้นความคุ้มค่า`;
+          case 'gpu':
+            return u.includes('3d-ai') || u.includes('video') ? 'มีตัวช่วยเรนเดอร์และ VRAM เพียงพอสำหรับงานกราฟิก/AI' : `เหมาะกับการเล่นเกมความละเอียด ${state.profile.resolution.toUpperCase()}`;
+          case 'ram':
+            return part.gb >= 32 ? 'ความจุเหลือเฟือสำหรับเปิดหลายโปรแกรม ตัดต่อ และเกมยุคใหม่' : 'เพียงพอสำหรับใช้งานทั่วไปและเกมยอดนิยม';
+          case 'ssd':
+            return part.gb >= 2000 ? 'ความเร็วสูงระดับโปร เก็บไฟล์เกมใหญ่และวิดีโอ 4K สบาย' : 'บูตเครื่องและโหลดเกมรวดเร็วด้วยมาตรฐาน NVMe PCIe 4.0';
+          case 'psu':
+            return `จ่ายไฟเสถียรขนาด ${part.capacity}W มีไฟสำรองปลอดภัยไม่ตัดดับ`;
+          case 'cooler':
+            return part.quiet >= 85 ? 'ควบคุมอุณหภูมิได้ดีเยี่ยมและเสียงพัดลมเงียบ' : 'ระบายความร้อนได้เหมาะสมกับค่า TDP ของซีพียู';
+          case 'case':
+            return 'ออกแบบ Airflow โปร่ง ระบายความร้อนออกจากเคสได้ดี';
+          case 'monitor':
+            return `แสดงผลคมชัดระดับ ${part.res.toUpperCase()} เข้าคู่กับกำลังการ์ดจอ`;
+          default:
+            return 'เหมาะสมกับสเปคโดยรวม';
+        }
+      }
+
+      function analyzeBuild(customBuild) {
+        const b = customBuild || state.build;
+        const totalPrice = Object.keys(CATEGORY_META).reduce((sum, k) => sum + (b[k]?.price || 0), 0);
+        const pcWatt = (b.cpu.watt || 65) + (b.gpu.watt || 120) + (b.ram.watt || 10) + (b.ssd.watt || 6) + (b.cooler.watt || 8) + 65;
+        const psuCap = b.psu.capacity || 550;
+        const psuLoadPct = Math.round((pcWatt / psuCap) * 100);
+
+        const socketMatch = b.cpu.socket === b.mb.socket;
+        const ramMatch = b.ram.ramType === b.mb.ramType;
+        const psuStatus = psuLoadPct <= 75 ? 'ok' : (psuLoadPct <= 92 ? 'warn' : 'error');
+        const tierDiff = Math.abs(b.cpu.tier - b.gpu.tier);
+        const bottleneckStatus = tierDiff <= 1 ? 'ok' : 'warn';
+
+        let compatOverall = 'ok';
+        if (!socketMatch || !ramMatch || psuStatus === 'error') compatOverall = 'error';
+        else if (psuStatus === 'warn' || bottleneckStatus === 'warn') compatOverall = 'warn';
+
+        // 6-Dimension Scores
+        const gamingScore = Math.min(100, Math.round(b.gpu.gaming * 0.65 + b.cpu.gaming * 0.35));
+        const workScore = Math.min(100, Math.round(b.cpu.work * 0.5 + b.gpu.work * 0.3 + Math.min(100, (b.ram.gb / 32) * 85) * 0.2));
+        const budgetRatio = totalPrice / Math.max(15000, state.profile.budget);
+        const valueScore = Math.max(52, Math.min(98, Math.round(96 - Math.abs(1 - budgetRatio) * 45)));
+        const upgradeScore = Math.min(100, Math.round((b.cpu.socket === 'AM5' ? 92 : 70) * 0.55 + (b.mb.ramType === 'DDR5' ? 95 : 65) * 0.25 + (psuCap >= 750 ? 95 : 72) * 0.2));
+        const ecoScore = Math.max(45, Math.min(98, Math.round(115 - (pcWatt / 7))));
+        const longevityScore = Math.min(100, Math.round((gamingScore + workScore + upgradeScore) / 3));
+
+        const scores = {
+          gaming: gamingScore,
+          work: workScore,
+          value: valueScore,
+          upgrade: upgradeScore,
+          eco: ecoScore,
+          longevity: longevityScore
+        };
+        const overallScore = Math.round((gamingScore + workScore + valueScore + upgradeScore + ecoScore + longevityScore) / 6);
+
+        // FPS Estimation based on GPU + CPU + Resolution
+        const resMult = state.profile.resolution === '4k' ? 0.48 : (state.profile.resolution === '1440p' ? 0.74 : 1.0);
+        const powerFactor = (b.gpu.gaming * 0.72 + b.cpu.gaming * 0.28) / 100;
+        const fps = [
+          { game: 'Valorant / CS2 (Competitive)', val: Math.round(420 * (b.cpu.gaming / 100) * (resMult * 0.55 + 0.45)) },
+          { game: 'GTA V / FiveM (High)',         val: Math.round(165 * powerFactor * resMult) },
+          { game: 'Cyberpunk 2077 (High + Upscale)', val: Math.round(118 * powerFactor * resMult) },
+          { game: 'Black Myth: Wukong (High)',    val: Math.round(108 * powerFactor * resMult) },
+          { game: 'Monster Hunter Wilds (High)',  val: Math.round(102 * powerFactor * resMult) }
+        ];
+
+        // Monthly Electricity Cost (Average 60% load + monitor watt, 4.20 THB/kWh)
+        const totalWithMonWatt = pcWatt * 0.6 + (b.monitor.watt || 28);
+        const monthlyKwh = (totalWithMonWatt * state.hoursPerDay * 30) / 1000;
+        const monthlyElecTHB = Math.round(monthlyKwh * 4.2);
+
+        // Capability Matrix ("ทำอะไรได้บ้าง?")
+        const capabilities = [
+          {
+            icon: '🎮',
+            label: `เล่นเกมระดับ ${state.profile.resolution.toUpperCase()}`,
+            level: gamingScore >= 88 ? 'ปรับ Ultra ลื่นไหลมาก' : (gamingScore >= 74 ? 'ปรับ High ลื่นสบาย' : 'ปรับ Medium-High พอเล่นได้'),
+            pct: gamingScore
+          },
+          {
+            icon: '🎬',
+            label: 'ตัดต่อวิดีโอ (Premiere / DaVinci)',
+            level: workScore >= 86 && b.ram.gb >= 32 ? 'ตัดต่อ 4K หลายเลเยอร์ลื่น' : (workScore >= 70 ? 'ตัดต่อ 1080p-4K เบื้องต้นดี' : 'เหมาะกับตัดต่อ Full HD'),
+            pct: workScore
+          },
+          {
+            icon: '🧊',
+            label: 'งาน 3D / Blender / รัน AI',
+            level: b.gpu.tier >= 5 && b.ram.gb >= 32 ? 'เรนเดอร์ไว & รัน Local AI ดีเยี่ยม' : (b.gpu.tier >= 3 ? 'ปั้นโมเดลและเรนเดอร์ระดับกลางดี' : 'เหมาะกับงาน 3D เบื้องต้น'),
+            pct: Math.min(100, Math.round(b.gpu.work * 0.65 + (b.ram.gb >= 32 ? 35 : 20)))
+          },
+          {
+            icon: '📡',
+            label: 'ไลฟ์สตรีมมิ่ง & เปิดหลายจอ',
+            level: b.ram.gb >= 32 && b.cpu.tier >= 3 ? 'เล่นเกมพร้อมสตรีมภาพคมไม่มีสะดุด' : 'สตรีมเกมระดับ 1080p ได้ดี',
+            pct: Math.min(100, Math.round(b.cpu.work * 0.55 + (b.ram.gb >= 32 ? 42 : 28)))
+          }
+        ];
+
+        return {
+          totalPrice, estimatedWatt: pcWatt, psuCap, psuLoadPct,
+          socketMatch, ramMatch, psuStatus, bottleneckStatus, compatOverall,
+          scores, overallScore, fps, monthlyElecTHB, capabilities
+        };
+      }
+
+      function autoFixCompatibility() {
+        const b = state.build;
+        const fixes = [];
+
+        if (b.mb.socket !== b.cpu.socket) {
+          const wantWifi = b.mb.wifi || state.profile.priorities.includes('wifi');
+          const candidates = HARDWARE_DB.mb.filter(m => m.socket === b.cpu.socket);
+          const picked = candidates.find(m => m.wifi === wantWifi) || candidates[0];
+          if (picked) {
+            b.mb = picked;
+            fixes.push(`เมนบอร์ด (${picked.socket})`);
+          }
+        }
+
+        if (b.ram.ramType !== b.mb.ramType) {
+          const candidates = HARDWARE_DB.ram.filter(r => r.ramType === b.mb.ramType);
+          const picked = candidates.find(r => r.gb >= b.ram.gb) || candidates[candidates.length - 1];
+          if (picked) {
+            b.ram = picked;
+            fixes.push(`แรม (${picked.ramType})`);
+          }
+        }
+
+        const check = analyzeBuild(b);
+        if (check.psuLoadPct > 75) {
+          const neededCap = Math.ceil(check.estimatedWatt / 0.72);
+          const picked = HARDWARE_DB.psu.find(p => p.capacity >= neededCap) || HARDWARE_DB.psu[HARDWARE_DB.psu.length - 1];
+          if (picked && picked.id !== b.psu.id) {
+            b.psu = picked;
+            fixes.push(`PSU (${picked.capacity}W)`);
+          }
+        }
+
+        renderStep2And3();
+        if (fixes.length > 0) {
+          showToast(`ปรับจูน ${fixes.join(', ')} ให้เข้ากันได้เรียบร้อย!`, '🔧');
+        } else {
+          showToast('ชิ้นส่วนหลักเข้ากันได้ดีอยู่แล้ว', '✅');
+        }
+      }
+
+      // =======================================================================
+      // 5. RENDERING FUNCTIONS
+      // =======================================================================
+      function switchStep(stepNum) {
+        state.currentStep = Number(stepNum);
+        [1, 2, 3].forEach(n => {
+          const sec = document.getElementById('step-' + n);
+          const tab = document.getElementById('nav-step-' + n);
+          const numBadge = tab.querySelector('.step-num');
+          if (n === state.currentStep) {
+            sec.classList.remove('hidden');
+            tab.classList.add('bg-gradient-to-r', 'from-cyan-400', 'to-sky-400', 'text-slate-950', 'font-bold', 'shadow-md', 'shadow-cyan-500/20');
+            tab.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/70');
+            if (numBadge) numBadge.className = 'step-num w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold bg-slate-950/20 text-slate-950';
+          } else {
+            sec.classList.add('hidden');
+            tab.classList.remove('bg-gradient-to-r', 'from-cyan-400', 'to-sky-400', 'text-slate-950', 'font-bold', 'shadow-md', 'shadow-cyan-500/20');
+            tab.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/70');
+            if (numBadge) numBadge.className = 'step-num w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold bg-slate-800 text-slate-300';
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderStep1() {
+        // Quick Profiles
+        document.getElementById('quick-profiles-grid').innerHTML = QUICK_PROFILES.map(p => {
+          const active = state.selectedProfileId === p.id;
+          return `
+            <button type="button" data-action="select-profile" data-id="${p.id}"
+              class="card-hover text-left p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${active ? 'bg-gradient-to-b from-cyan-500/20 to-indigo-500/10 border-cyan-400 ring-1 ring-cyan-400/50 shadow-lg shadow-cyan-500/10' : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'}">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-2xl">${p.icon}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${active ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${fmtTHB(p.budget)}</span>
+              </div>
+              <div>
+                <div class="font-display font-semibold text-sm text-white flex items-center gap-1.5">
+                  <span>${p.title}</span>
+                  ${active ? '<span class="text-cyan-300 text-xs">✓</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">${p.desc}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Usage Tags
+        document.getElementById('usage-tags-grid').innerHTML = USAGE_OPTIONS.map(u => {
+          const active = state.profile.usages.includes(u.id);
+          return `
+            <button type="button" data-action="toggle-usage" data-id="${u.id}"
+              class="p-3 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}">
+              <span class="text-lg">${u.icon}</span>
+              <span class="text-xs font-medium leading-tight">${u.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Priorities
+        document.getElementById('priorities-grid').innerHTML = PRIORITY_OPTIONS.map(pr => {
+          const active = state.profile.priorities.includes(pr.id);
+          return `
+            <button type="button" data-action="toggle-priority" data-id="${pr.id}"
+              class="p-3 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 'bg-indigo-500/20 border-indigo-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}">
+              <span class="text-lg">${pr.icon}</span>
+              <span class="text-xs font-medium leading-tight">${pr.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Resolution
+        document.getElementById('resolution-grid').innerHTML = RESOLUTION_OPTIONS.map(r => {
+          const active = state.profile.resolution === r.id;
+          return `
+            <button type="button" data-action="select-resolution" data-id="${r.id}"
+              class="p-2.5 rounded-xl border text-center transition ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}">
+              <div class="font-display font-bold text-sm">${r.title}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${r.sub}</div>
+            </button>
+          `;
+        }).join('');
+
+        // Budget Slider
+        document.getElementById('budget-slider').value = state.profile.budget;
+        updateBudgetUI();
+      }
+
+      function renderRadarSVG(scores) {
+        const axes = [
+          { key: 'gaming',    label: 'เกมมิ่ง' },
+          { key: 'work',      label: 'ทำงาน/ตัดต่อ' },
+          { key: 'value',     label: 'ความคุ้มค่า' },
+          { key: 'upgrade',   label: 'การอัปเกรด' },
+          { key: 'eco',       label: 'ประหยัดไฟ' },
+          { key: 'longevity', label: 'ใช้ระยะยาว' }
+        ];
+        const cx = 160, cy = 126, maxR = 82;
+        const levels = [0.25, 0.5, 0.75, 1];
+
+        const getPoint = (idx, ratio) => {
+          const angle = (Math.PI * 2 * idx) / 6 - Math.PI / 2;
+          return {
+            x: cx + Math.cos(angle) * maxR * ratio,
+            y: cy + Math.sin(angle) * maxR * ratio
+          };
+        };
+
+        const gridPolygons = levels.map((lv, idx) => {
+          const pts = axes.map((_, i) => {
+            const p = getPoint(i, lv);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          }).join(' ');
+          return `<polygon points="${pts}" fill="${idx === 3 ? 'rgba(15,23,42,0.45)' : 'none'}" stroke="rgba(148,163,184,${idx === 3 ? '0.32' : '0.18'})" stroke-width="1" ${idx < 3 ? 'stroke-dasharray="3 3"' : ''} />`;
+        }).join('');
+
+        const axisLines = axes.map((ax, i) => {
+          const p = getPoint(i, 1);
+          const lp = getPoint(i, 1.28);
+          return `
+            <line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+            <text x="${lp.x.toFixed(1)}" y="${(lp.y + 4).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="500" font-family="Prompt, sans-serif">${ax.label}</text>
+          `;
+        }).join('');
+
+        const dataPts = axes.map((ax, i) => {
+          const p = getPoint(i, (scores[ax.key] || 0) / 100);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+
+        const dots = axes.map((ax, i) => {
+          const p = getPoint(i, (scores[ax.key] || 0) / 100);
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#22d3ee" stroke="#020617" stroke-width="1.5" />`;
+        }).join('');
+
+        document.getElementById('radar-chart-container').innerHTML = `
+          <svg viewBox="0 0 320 252" class="w-full max-w-[320px] h-auto" role="img" aria-label="กราฟเรดาร์ 6 มิติ">
+            <defs>
+              <linearGradient id="radarFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.28" />
+              </linearGradient>
+            </defs>
+            ${gridPolygons}
+            ${axisLines}
+            <polygon points="${dataPts}" fill="url(#radarFillGrad)" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" />
+            ${dots}
+          </svg>
+        `;
+
+        document.getElementById('radar-scores-grid').innerHTML = axes.map(ax => `
+          <div class="bg-slate-900/75 border border-slate-800 rounded-xl py-2 px-2">
+            <div class="text-[10px] text-slate-400">${ax.label}</div>
+            <div class="font-display text-sm font-bold text-cyan-300">${scores[ax.key]}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderStep2And3() {
+        const a = analyzeBuild();
+
+        // Header Live Totals
+        document.getElementById('header-total-price').textContent = fmtTHB(a.totalPrice);
+        document.getElementById('header-total-watt').textContent = a.estimatedWatt + 'W';
+
+        // Budget Meter Banner
+        const diff = a.totalPrice - state.profile.budget;
+        const pct = Math.min(100, Math.round((a.totalPrice / Math.max(1, state.profile.budget)) * 100));
+        const overBudget = diff > 2500;
+        const barColor = overBudget ? 'from-rose-500 to-amber-500' : 'from-emerald-400 to-cyan-400';
+        const diffText = diff > 0
+          ? `<span class="${overBudget ? 'text-rose-300' : 'text-amber-300'} font-semibold">เกินงบ ${fmtTHB(diff)}</span>`
+          : `<span class="text-emerald-300 font-semibold">ประหยัดจากงบ ${fmtTHB(Math.abs(diff))}</span>`;
+
+        document.getElementById('budget-meter-panel').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-300">💰 งบที่ตั้งไว้ <strong class="text-white">${fmtTHB(state.profile.budget)}</strong></span>
+              <span class="text-slate-600">•</span>
+              <span class="text-slate-300">ราคาสเปคนี้ <strong class="text-cyan-300">${fmtTHB(a.totalPrice)}</strong></span>
+            </div>
+            <div>${diffText}</div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        `;
+
+        // Compatibility Banner
+        const badgeClass = (status) => {
+          if (status === 'ok') return 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300';
+          if (status === 'warn') return 'bg-amber-500/12 border-amber-500/35 text-amber-300';
+          return 'bg-rose-500/15 border-rose-500/45 text-rose-300';
+        };
+
+        const overallTitle = a.compatOverall === 'ok'
+          ? '✅ สเปคเข้ากันได้สมบูรณ์ 100% พร้อมประกอบใช้งาน'
+          : (a.compatOverall === 'warn' ? '⚠️ สเปคใช้งานได้ แต่มีจุดที่ควรพิจารณาปรับแต่ง' : '🚨 พบปัญหาความเข้ากันได้ กรุณาเปลี่ยนชิ้นส่วนสีแดง');
+
+        const needsAutoFix = !a.socketMatch || !a.ramMatch || a.psuLoadPct > 75;
+
+        document.getElementById('compatibility-panel').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display font-semibold text-sm sm:text-base text-white">${overallTitle}</div>
+            <div class="flex items-center gap-2">
+              ${needsAutoFix ? `
+                <button type="button" data-action="auto-fix-compat" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-bold shadow transition">
+                  🔧 แก้ไขความเข้ากันได้อัตโนมัติ
+                </button>
+              ` : '<span class="text-xs text-slate-400">ตรวจสอบอัตโนมัติแบบเรียลไทม์</span>'}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl border ${badgeClass(a.socketMatch ? 'ok' : 'error')}">
+              <div class="font-semibold">Socket CPU / Mainboard</div>
+              <div class="opacity-90 mt-0.5">${a.socketMatch ? `ตรงกัน (${state.build.cpu.socket})` : `ไม่ตรงกัน (${state.build.cpu.socket} vs ${state.build.mb.socket})`}</div>
+            </div>
+            <div class="p-3 rounded-xl border ${badgeClass(a.ramMatch ? 'ok' : 'error')}">
+              <div class="font-semibold">ประเภท RAM / Mainboard</div>
+              <div class="opacity-90 mt-0.5">${a.ramMatch ? `รองรับ (${state.build.ram.ramType})` : `ไม่รองรับ (${state.build.ram.ramType} vs ${state.build.mb.ramType})`}</div>
+            </div>
+            <div class="p-3 rounded-xl border ${badgeClass(a.psuStatus)}">
+              <div class="font-semibold">กำลังไฟ PSU (${a.psuLoadPct}%)</div>
+              <div class="opacity-90 mt-0.5">${a.estimatedWatt}W / ${a.psuCap}W (${a.psuStatus === 'ok' ? 'ปลอดภัย' : (a.psuStatus === 'warn' ? 'ใกล้เต็มกำลัง' : 'ไฟไม่พอ!')})</div>
+            </div>
+            <div class="p-3 rounded-xl border ${badgeClass(a.bottleneckStatus)}">
+              <div class="font-semibold">สมดุล CPU &amp; GPU</div>
+              <div class="opacity-90 mt-0.5">${a.bottleneckStatus === 'ok' ? 'สมดุลดีมาก ไม่เกิดคอขวด' : 'มีความต่างระดับ อาจเกิดคอขวด'}</div>
+            </div>
+          </div>
+        `;
+
+        // 9 Parts Cards
+        document.getElementById('parts-list-container').innerHTML = Object.keys(CATEGORY_META).map(cat => {
+          const meta = CATEGORY_META[cat];
+          const part = state.build[cat];
+          return `
+            <div class="glass-card card-hover rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/80 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                  ${meta.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold text-cyan-400 tracking-wide">${meta.label}</div>
+                  <div class="font-display font-semibold text-sm sm:text-base text-white truncate">${escapeHtml(part.name)}</div>
+                  <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(part.specs)}</div>
+                  <div class="inline-flex items-center gap-1 text-[11px] text-emerald-300/95 bg-emerald-500/10 border border-emerald-500/20 rounded-md px-2 py-0.5 mt-1.5">
+                    <span>💡</span>
+                    <span>${escapeHtml(getPartReason(cat, part))}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
+                <div class="font-display font-bold text-base sm:text-lg text-white">${part.price === 0 ? 'ฟรี' : fmtTHB(part.price)}</div>
+                <button type="button" data-action="open-swap" data-cat="${cat}" class="px-3.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 text-xs font-semibold transition">
+                  เปลี่ยนรุ่น
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Radar & Overall Score
+        document.getElementById('overall-score-badge').textContent = a.overallScore + '%';
+        renderRadarSVG(a.scores);
+
+        // Capability Matrix
+        document.getElementById('capability-matrix').innerHTML = a.capabilities.map(cap => `
+          <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800/90 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-white">${cap.icon} ${cap.label}</span>
+              <span class="text-cyan-300 font-semibold text-[11px]">${cap.level}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: ${cap.pct}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        // FPS & YouTube Benchmark Links
+        document.getElementById('fps-res-badge').textContent = state.profile.resolution.toUpperCase();
+        document.getElementById('fps-list').innerHTML = a.fps.map(item => {
+          const barPct = Math.min(100, Math.round((item.val / 240) * 100));
+          const tierTag = item.val >= 120 ? 'ลื่นมาก' : (item.val >= 60 ? 'ลื่นสบาย' : 'พอเล่นได้');
+          const tierClr = item.val >= 120 ? 'text-emerald-300 bg-emerald-500/15' : (item.val >= 60 ? 'text-cyan-300 bg-cyan-500/15' : 'text-amber-300 bg-amber-500/15');
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="text-slate-200 font-medium">${item.game}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${tierClr}">${tierTag}</span>
+                  <span class="font-display font-bold text-cyan-300">~${item.val} FPS</span>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const comboQuery = `${state.build.cpu.shortName || state.build.cpu.name} ${state.build.gpu.shortName || state.build.gpu.name}`;
+        document.getElementById('combo-label').textContent = comboQuery;
+        document.getElementById('ihavecpu-yt-link').href = `https://www.youtube.com/@iHAVECPU/search?query=${encodeURIComponent(comboQuery)}`;
+        document.getElementById('global-yt-link').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(comboQuery + ' gaming benchmark ' + state.profile.resolution)}`;
+
+        // Electricity
+        document.getElementById('elec-watt-detail').textContent = `กินไฟรวม ~${a.estimatedWatt}W / PSU ${a.psuCap}W`;
+        document.getElementById('elec-cost-display').textContent = `~${a.monthlyElecTHB} บ./เดือน`;
+        document.getElementById('hours-per-day-label').textContent = `${state.hoursPerDay} ชม./วัน`;
+
+        // Step 3 KPI Cards
+        document.getElementById('step3-kpi-grid').innerHTML = `
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">💰 ราคารวมสุทธิ</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-cyan-300 mt-1">${fmtTHB(a.totalPrice)}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">⭐ ความเหมาะสมรวม</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-emerald-400 mt-1">${a.overallScore}%</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">🔋 กำลังไฟ / PSU</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-white mt-1">${a.estimatedWatt}W <span class="text-sm font-normal text-slate-400">/ ${a.psuCap}W</span></div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">⚡ ค่าไฟประมาณการ</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-amber-300 mt-1">~${a.monthlyElecTHB} <span class="text-xs font-normal text-slate-400">บ./เดือน</span></div>
+          </div>
+        `;
+
+        // Step 3 Metadata Inputs (do not overwrite active typing)
+        if (document.activeElement !== document.getElementById('meta-title')) {
+          document.getElementById('meta-title').value = state.specMeta.title;
+        }
+        if (document.activeElement !== document.getElementById('meta-author')) {
+          document.getElementById('meta-author').value = state.specMeta.author;
+        }
+        if (document.activeElement !== document.getElementById('meta-note')) {
+          document.getElementById('meta-note').value = state.specMeta.note;
+        }
+
+        document.getElementById('sheet-heading').textContent = state.specMeta.title.trim() || 'สเปคคอมพิวเตอร์แนะนำของฉัน';
+        document.getElementById('sheet-submeta').textContent = `ความเหมาะสมรวม ${a.overallScore}% • จอเป้าหมาย ${state.profile.resolution.toUpperCase()} • กำลังไฟ ~${a.estimatedWatt}W`;
+        document.getElementById('sheet-total-price').textContent = fmtTHB(a.totalPrice);
+
+        document.getElementById('summary-table-body').innerHTML = Object.keys(CATEGORY_META).map(cat => {
+          const meta = CATEGORY_META[cat];
+          const part = state.build[cat];
+          return `
+            <tr class="hover:bg-slate-800/35 transition">
+              <td class="py-3 px-4 font-medium text-cyan-300 whitespace-nowrap">${meta.icon} ${meta.label}</td>
+              <td class="py-3 px-4 font-semibold text-white">${escapeHtml(part.name)}</td>
+              <td class="py-3 px-4 text-xs text-slate-400 hidden md:table-cell">${escapeHtml(part.specs)}</td>
+              <td class="py-3 px-4 text-right font-display font-semibold text-slate-100 whitespace-nowrap">${part.price === 0 ? 'ฟรี' : fmtTHB(part.price)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        renderCompareBuilds();
+      }
+
+      function renderCompareBuilds() {
+        document.getElementById('saved-count-badge').textContent = `${state.savedBuilds.length} / 3 สเปค`;
+        const container = document.getElementById('compare-builds-grid');
+        if (state.savedBuilds.length === 0) {
+          container.innerHTML = `
+            <div class="md:col-span-3 text-center py-8 px-4 rounded-xl border border-dashed border-slate-700 text-slate-400 text-sm">
+              ยังไม่มีสเปคที่บันทึกไว้ — กดปุ่ม <strong class="text-white">"📌 บันทึกไว้เปรียบเทียบ"</strong> ด้านบนเพื่อเก็บสเปคปัจจุบันไว้เปรียบเทียบ
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.savedBuilds.map((sb, idx) => {
+          const a = analyzeBuild(sb.build);
+          return `
+            <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-display font-bold text-white text-sm leading-snug">${escapeHtml(sb.title)}</div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold shrink-0">${a.overallScore}%</span>
+                </div>
+                <div class="font-display text-xl font-bold text-cyan-300">${fmtTHB(a.totalPrice)}</div>
+                <div class="text-xs text-slate-400 space-y-1 pt-2 border-t border-slate-800">
+                  <div class="truncate"><strong class="text-slate-200">CPU:</strong> ${escapeHtml(sb.build.cpu.name)}</div>
+                  <div class="truncate"><strong class="text-slate-200">GPU:</strong> ${escapeHtml(sb.build.gpu.name)}</div>
+                  <div class="truncate"><strong class="text-slate-200">RAM:</strong> ${escapeHtml(sb.build.ram.name)}</div>
+                  <div class="truncate"><strong class="text-slate-200">SSD:</strong> ${escapeHtml(sb.build.ssd.name)}</div>
+                  <div><strong class="text-slate-200">ไฟรวม:</strong> ~${a.estimatedWatt}W / PSU ${a.psuCap}W</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                <button type="button" data-action="load-saved" data-index="${idx}" class="flex-1 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-xs font-semibold transition">โหลดแก้ไข</button>
+                <button type="button" data-action="delete-saved" data-index="${idx}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold transition">ลบ</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =======================================================================
+      // 6. MODALS (SWAP, IMPORT, SHARE, A4 PDF)
+      // =======================================================================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        const anyOpen = ['swap-modal', 'import-modal', 'share-modal', 'pdf-preview-modal'].some(mid =>
+          !document.getElementById(mid).classList.contains('hidden')
+        );
+        if (!anyOpen) document.body.style.overflow = '';
+      }
+
+      function closeAllModals() {
+        ['swap-modal', 'import-modal', 'share-modal', 'pdf-preview-modal'].forEach(closeModal);
+      }
+
+      function isPartCompatible(cat, item) {
+        if (cat === 'cpu') return item.socket === state.build.mb.socket;
+        if (cat === 'mb') return item.socket === state.build.cpu.socket && item.ramType === state.build.ram.ramType;
+        if (cat === 'ram') return item.ramType === state.build.mb.ramType;
+        return true;
+      }
+
+      function renderSwapOptions() {
+        const cat = state.swapCategory;
+        if (!cat) return;
+        const query = (document.getElementById('swap-search-input').value || '').trim().toLowerCase();
+        const compatOnly = document.getElementById('swap-compat-only').checked;
+        const currentId = state.build[cat].id;
+
+        let list = HARDWARE_DB[cat] || [];
+        if (query) {
+          list = list.filter(item =>
+            item.name.toLowerCase().includes(query) || item.specs.toLowerCase().includes(query)
+          );
+        }
+        if (compatOnly) {
+          list = list.filter(item => isPartCompatible(cat, item));
+        }
+
+        const container = document.getElementById('swap-options-list');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">ไม่พบรุ่นที่ตรงกับเงื่อนไข ลองปิดตัวกรองหรือเปลี่ยนคำค้นหา</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(item => {
+          const isSelected = item.id === currentId;
+          const compat = isPartCompatible(cat, item);
+          const diff = item.price - state.build[cat].price;
+          const diffLabel = diff === 0 ? 'ราคาเท่าเดิม' : (diff > 0 ? `+${fmtTHB(diff)}` : `-${fmtTHB(Math.abs(diff))}`);
+
+          return `
+            <button type="button" data-action="pick-part" data-cat="${cat}" data-id="${item.id}"
+              class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 ${isSelected ? 'bg-cyan-500/15 border-cyan-400' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display font-semibold text-sm text-white">${escapeHtml(item.name)}</span>
+                  ${isSelected ? '<span class="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-bold">ใช้งานอยู่</span>' : ''}
+                  ${!compat ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-semibold">⚠️ ต่าง Socket/RAM</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.specs)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-display font-bold text-sm text-white">${item.price === 0 ? 'ฟรี' : fmtTHB(item.price)}</div>
+                <div class="text-[11px] ${diff > 0 ? 'text-amber-300' : (diff < 0 ? 'text-emerald-300' : 'text-slate-400')}">${diffLabel}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // =======================================================================
+      // 7. EXPORT (WORD .DOC, A4 PDF PREVIEW) & SHARE CODE
+      // =======================================================================
+      function buildSpecCode() {
+        const payload = {
+          b: Object.keys(CATEGORY_META).reduce((acc, k) => { acc[k] = state.build[k].id; return acc; }, {}),
+          p: state.profile,
+          m: state.specMeta
+        };
+        return encodeUnicodeBase64(JSON.stringify(payload));
+      }
+
+      function applySpecCode(raw) {
+        let code = (raw || '').trim();
+        if (code.includes('#spec=')) {
+          code = code.split('#spec=')[1].split('&')[0];
+        }
+        try {
+          code = decodeURIComponent(code);
+        } catch (e) { /* keep raw */ }
+
+        const json = decodeUnicodeBase64(code);
+        const data = JSON.parse(json);
+        if (!data || !data.b || !data.b.cpu) throw new Error('Invalid code');
+
+        Object.keys(CATEGORY_META).forEach(cat => {
+          if (data.b[cat]) state.build[cat] = getPart(cat, data.b[cat]);
+        });
+        if (data.p) state.profile = { ...state.profile, ...data.p };
+        if (data.m) state.specMeta = { ...state.specMeta, ...data.m };
+      }
+
+      function openShareModal() {
+        const code = buildSpecCode();
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#spec=${encodeURIComponent(code)}`;
+        const a = analyzeBuild();
+        const title = state.specMeta.title.trim() || 'สเปคคอมพิวเตอร์แนะนำของฉัน';
+
+        const lines = [
+          `🖥️ ${title} (จัดโดย SpecSense)`,
+          state.specMeta.author.trim() ? `👤 ผู้จัดสเปค: ${state.specMeta.author.trim()}` : null,
+          `━━━━━━━━━━━━━━━━━━━━`,
+          ...Object.keys(CATEGORY_META).map(cat => `${CATEGORY_META[cat].icon} ${CATEGORY_META[cat].label}: ${state.build[cat].name} (${fmtTHB(state.build[cat].price)})`),
+          `━━━━━━━━━━━━━━━━━━━━`,
+          `💰 ราคารวมประมาณ: ${fmtTHB(a.totalPrice)}`,
+          `⭐ ความเหมาะสมรวม: ${a.overallScore}% | 🔋 ไฟรวม ~${a.estimatedWatt}W / PSU ${a.psuCap}W`,
+          state.specMeta.note.trim() ? `📝 หมายเหตุ: ${state.specMeta.note.trim()}` : null
+        ].filter(Boolean).join('\n');
+
+        document.getElementById('share-url-input').value = shareUrl;
+        document.getElementById('share-code-input').value = code;
+        document.getElementById('share-text-input').value = lines;
+        openModal('share-modal');
+      }
+
+      function buildA4DocumentHTML() {
+        const a = analyzeBuild();
+        const title = escapeHtml(state.specMeta.title.trim() || 'สเปคคอมพิวเตอร์แนะนำของฉัน');
+        const author = escapeHtml(state.specMeta.author.trim() || '-');
+        const note = escapeHtml(state.specMeta.note.trim() || '-');
+        const dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const rows = Object.keys(CATEGORY_META).map((cat, idx) => {
+          const part = state.build[cat];
+          return `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 8px 10px; text-align: center; color: #64748b;">${idx + 1}</td>
+              <td style="padding: 8px 10px; font-weight: 600; color: #0f172a;">${escapeHtml(CATEGORY_META[cat].label)}</td>
+              <td style="padding: 8px 10px;">
+                <div style="font-weight: 600; color: #0f172a;">${escapeHtml(part.name)}</div>
+                <div style="font-size: 11px; color: #64748b;">${escapeHtml(part.specs)}</div>
+              </td>
+              <td style="padding: 8px 10px; text-align: right; font-weight: 600; color: #0f172a; white-space: nowrap;">${part.price === 0 ? 'ฟรี' : fmtTHB(part.price)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div style="font-family: 'Prompt', 'TH Sarabun New', 'Sarabun', sans-serif; color: #0f172a; line-height: 1.5;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0284c7; padding-bottom: 14px; margin-bottom: 16px;">
+              <div>
+                <div style="font-size: 22px; font-weight: 700; color: #0284c7;">SpecSense — ใบสรุปสเปคคอมพิวเตอร์</div>
+                <div style="font-size: 15px; font-weight: 600; margin-top: 2px;">${title}</div>
+              </div>
+              <div style="text-align: right; font-size: 12px; color: #475569;">
+                <div>วันที่จัดทำ: ${dateStr}</div>
+                <div>ผู้จัดสเปค / ลูกค้า: ${author}</div>
+              </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+              <thead>
+                <tr style="background-color: #f1f5f9; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;">
+                  <th style="padding: 8px 10px; text-align: center; width: 40px;">#</th>
+                  <th style="padding: 8px 10px; text-align: left; width: 170px;">หมวดหมู่</th>
+                  <th style="padding: 8px 10px; text-align: left;">รุ่นอุปกรณ์และรายละเอียด</th>
+                  <th style="padding: 8px 10px; text-align: right; width: 110px;">ราคาประมาณ</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+              <tfoot>
+                <tr style="background-color: #f0f9ff; border-top: 2px solid #0284c7;">
+                  <td colspan="3" style="padding: 10px; text-align: right; font-weight: 700; font-size: 15px;">ราคารวมประมาณการทั้งชุด</td>
+                  <td style="padding: 10px; text-align: right; font-weight: 700; font-size: 16px; color: #0284c7; white-space: nowrap;">${fmtTHB(a.totalPrice)}</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; font-size: 12px;">
+              <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc;">
+                <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">ผลการตรวจสอบความเข้ากันได้ &amp; คะแนน</div>
+                <div>• ความเหมาะสมรวม: <strong>${a.overallScore}%</strong> (เกม ${a.scores.gaming} / ทำงาน ${a.scores.work} / คุ้มค่า ${a.scores.value})</div>
+                <div>• Socket &amp; RAM: ${a.socketMatch && a.ramMatch ? 'เข้ากันได้สมบูรณ์ 100%' : 'ควรตรวจสอบความเข้ากันได้'}</div>
+                <div>• กำลังไฟรวม: ~${a.estimatedWatt}W / PSU ${a.psuCap}W (โหลด ${a.psuLoadPct}%)</div>
+                <div>• ค่าไฟประมาณการ: ~${a.monthlyElecTHB} บาท/เดือน (${state.hoursPerDay} ชม./วัน)</div>
+              </div>
+              <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc;">
+                <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">ประมาณการเฟรมเรตเกม (${state.profile.resolution.toUpperCase()})</div>
+                ${a.fps.slice(0, 4).map(f => `<div>• ${escapeHtml(f.game)}: <strong>~${f.val} FPS</strong></div>`).join('')}
+              </div>
+            </div>
+
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12px; background: #ffffff;">
+              <strong>หมายเหตุเพิ่มเติม:</strong> ${note}
+            </div>
+          </div>
+        `;
+      }
+
+      function exportWordDocument() {
+        try {
+          const content = buildA4DocumentHTML();
+          const wordHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:w="urn:schemas-microsoft-com:office:word"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+              <meta charset="utf-8" />
+              <title>${escapeHtml(state.specMeta.title || 'SpecSense')}</title>
+            </head>
+            <body>${content}</body>
+            </html>
+          `;
+          const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safeName = (state.specMeta.title.trim() || 'SpecSense-Spec').replace(/[\\/:*?"<>|]/g, '_');
+          a.href = url;
+          a.download = `${safeName}.doc`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('ดาวน์โหลดไฟล์ Word (.doc) เรียบร้อย!', '📝');
+        } catch (err) {
+          showToast('ไม่สามารถส่งออกไฟล์ Word ได้ในขณะนี้', '⚠️');
+        }
+      }
+
+      // =======================================================================
+      // 8. EVENT DELEGATION & INPUT LISTENERS
+      // =======================================================================
+      document.addEventListener('click', (e) => {
+        // Backdrop click closes modal
+        const backdropId = e.target.getAttribute && e.target.getAttribute('data-modal-backdrop');
+        if (backdropId) {
+          closeModal(backdropId);
+          return;
+        }
+
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+        switch (action) {
+          case 'switch-step':
+            switchStep(btn.getAttribute('data-step'));
+            break;
+
+          case 'select-profile': {
+            const p = QUICK_PROFILES.find(item => item.id === btn.getAttribute('data-id'));
+            if (p) {
+              state.selectedProfileId = p.id;
+              state.profile.budget = p.budget;
+              state.profile.usages = [...p.usages];
+              state.profile.resolution = p.resolution;
+              state.profile.priorities = [...p.priorities];
+              renderStep1();
+              showToast(`เลือกโปรไฟล์ "${p.title}" แล้ว`, p.icon);
+            }
+            break;
+          }
+
+          case 'toggle-usage': {
+            const id = btn.getAttribute('data-id');
+            const idx = state.profile.usages.indexOf(id);
+            if (idx >= 0) {
+              if (state.profile.usages.length > 1) state.profile.usages.splice(idx, 1);
+            } else {
+              state.profile.usages.push(id);
+            }
+            state.selectedProfileId = null;
+            renderStep1();
+            break;
+          }
+
+          case 'toggle-priority': {
+            const id = btn.getAttribute('data-id');
+            const idx = state.profile.priorities.indexOf(id);
+            if (idx >= 0) state.profile.priorities.splice(idx, 1);
+            else state.profile.priorities.push(id);
+            state.selectedProfileId = null;
+            renderStep1();
+            break;
+          }
+
+          case 'select-resolution':
+            state.profile.resolution = btn.getAttribute('data-id');
+            state.selectedProfileId = null;
+            renderStep1();
+            break;
+
+          case 'set-budget':
+            state.profile.budget = Number(btn.getAttribute('data-val'));
+            state.selectedProfileId = null;
+            renderStep1();
+            break;
+
+          case 'generate-build':
+            generateSmartBuild();
+            renderStep2And3();
+            switchStep(2);
+            showToast('วิเคราะห์และจัดสเปคอัจฉริยะเรียบร้อย!', '🚀');
+            break;
+
+          case 'auto-fix-compat':
+            autoFixCompatibility();
+            break;
+
+          case 'open-swap': {
+            const cat = btn.getAttribute('data-cat');
+            state.swapCategory = cat;
+            document.getElementById('swap-modal-title').textContent = `เปลี่ยน ${CATEGORY_META[cat].icon} ${CATEGORY_META[cat].label}`;
+            document.getElementById('swap-search-input').value = '';
+            document.getElementById('swap-compat-only').checked = false;
+            renderSwapOptions();
+            openModal('swap-modal');
+            break;
+          }
+
+          case 'pick-part': {
+            const cat = btn.getAttribute('data-cat');
+            const id = btn.getAttribute('data-id');
+            state.build[cat] = getPart(cat, id);
+            renderStep2And3();
+            closeModal('swap-modal');
+            showToast(`เปลี่ยนเป็น ${state.build[cat].name} แล้ว`, '✅');
+            break;
+          }
+
+          case 'close-modal':
+            closeModal(btn.getAttribute('data-target'));
+            break;
+
+          case 'open-import':
+            document.getElementById('import-code-input').value = '';
+            openModal('import-modal');
+            break;
+
+          case 'confirm-import': {
+            const raw = document.getElementById('import-code-input').value;
+            try {
+              applySpecCode(raw);
+              renderStep1();
+              renderStep2And3();
+              closeModal('import-modal');
+              switchStep(3);
+              showToast('นำเข้าสเปคเรียบร้อยแล้ว!', '📥');
+            } catch (err) {
+              showToast('โค้ดหรือลิงก์สเปคไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', '⚠️');
+            }
+            break;
+          }
+
+          case 'open-share':
+            openShareModal();
+            break;
+
+          case 'copy-field': {
+            const field = document.getElementById(btn.getAttribute('data-field'));
+            if (field && copyTextSafe(field.value)) {
+              showToast('คัดลอกลงคลิปบอร์ดเรียบร้อย!', '📋');
+            } else {
+              showToast('กรุณากด Ctrl+C เพื่อคัดลอก', 'ℹ️');
+            }
+            break;
+          }
+
+          case 'export-word':
+            exportWordDocument();
+            break;
+
+          case 'open-pdf-preview':
+            document.getElementById('a4-sheet').innerHTML = buildA4DocumentHTML();
+            openModal('pdf-preview-modal');
+            break;
+
+          case 'print-pdf':
+            window.print();
+            break;
+
+          case 'save-compare': {
+            if (state.savedBuilds.length >= 3) {
+              showToast('บันทึกได้สูงสุด 3 สเปค กรุณาลบสเปคเก่าออกก่อน', '⚠️');
+              break;
+            }
+            const clonedBuild = {};
+            Object.keys(CATEGORY_META).forEach(k => { clonedBuild[k] = { ...state.build[k] }; });
+            state.savedBuilds.push({
+              title: state.specMeta.title.trim() || `สเปคที่ ${state.savedBuilds.length + 1}`,
+              build: clonedBuild
+            });
+            saveSavedBuildsToStorage();
+            renderCompareBuilds();
+            showToast('บันทึกสเปคเพื่อเปรียบเทียบแล้ว!', '📌');
+            break;
+          }
+
+          case 'load-saved': {
+            const idx = Number(btn.getAttribute('data-index'));
+            const sb = state.savedBuilds[idx];
+            if (sb) {
+              Object.keys(CATEGORY_META).forEach(k => { state.build[k] = { ...sb.build[k] }; });
+              state.specMeta.title = sb.title;
+              renderStep2And3();
+              switchStep(2);
+              showToast(`โหลด "${sb.title}" กลับมาแก้ไขแล้ว`, '🔄');
+            }
+            break;
+          }
+
+          case 'delete-saved': {
+            const idx = Number(btn.getAttribute('data-index'));
+            state.savedBuilds.splice(idx, 1);
+            saveSavedBuildsToStorage();
+            renderCompareBuilds();
+            showToast('ลบสเปคที่บันทึกไว้แล้ว', '🗑️');
+            break;
+          }
+        }
+      });
+
+      // Budget Slider Live Update (smooth without full DOM re-render)
+      document.getElementById('budget-slider').addEventListener('input', (e) => {
+        state.profile.budget = Number(e.target.value);
+        updateBudgetUI();
+        if (state.selectedProfileId !== null) {
+          state.selectedProfileId = null;
+          renderStep1();
+        }
+      });
+
+      // Hours per day slider for electricity cost
+      document.getElementById('hours-slider').addEventListener('input', (e) => {
+        state.hoursPerDay = Number(e.target.value);
+        const a = analyzeBuild();
+        document.getElementById('hours-per-day-label').textContent = `${state.hoursPerDay} ชม./วัน`;
+        document.getElementById('elec-cost-display').textContent = `~${a.monthlyElecTHB} บ./เดือน`;
+      });
+
+      // Escape key closes open modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // Swap Modal Search & Compatible Filter
+      document.getElementById('swap-search-input').addEventListener('input', renderSwapOptions);
+      document.getElementById('swap-compat-only').addEventListener('change', renderSwapOptions);
+
+      // Document Metadata Inputs
+      ['meta-title', 'meta-author', 'meta-note'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.specMeta.title = document.getElementById('meta-title').value;
+          state.specMeta.author = document.getElementById('meta-author').value;
+          state.specMeta.note = document.getElementById('meta-note').value;
+          document.getElementById('sheet-heading').textContent = state.specMeta.title.trim() || 'สเปคคอมพิวเตอร์แนะนำของฉัน';
+        });
+      });
+
+      // =======================================================================
+      // 9. BOOTSTRAP APPLICATION
+      // =======================================================================
+      loadSavedBuildsFromStorage();
+      generateSmartBuild();
+      let loadedFromHash = false;
+      if (window.location.hash && window.location.hash.includes('spec=')) {
+        try {
+          applySpecCode(window.location.hash);
+          loadedFromHash = true;
+        } catch (err) { /* Ignore invalid hash */ }
+      }
+      renderStep1();
+      renderStep2And3();
+      switchStep(loadedFromHash ? 3 : 1);
+      if (loadedFromHash) showToast('โหลดสเปคจากลิงก์แชร์เรียบร้อย!', '🔗');
+    })();
+  </script>
+</body>
+</html>
